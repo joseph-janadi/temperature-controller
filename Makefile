@@ -1,6 +1,6 @@
 CC ?= gcc
 CFLAGS += -Wall -Wextra
-LDLIBS += -li2c
+LDLIBS += -li2c -lgpiod
 
 SRC = $(wildcard *.c)
 OBJ = $(SRC:.c=.o)

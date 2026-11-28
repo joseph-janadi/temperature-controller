@@ -42,15 +42,16 @@ int temp_sensor_init(void)
     // Open i2c file
     i2c_fd = open(I2C_DEV_FILE, O_RDWR);
     if (i2c_fd < 0) {
-        syslog(LOG_ERR, "Failed to open i2c file: %s", strerror(errno));
+        syslog(LOG_ERR, "%s: Failed to open i2c file: %s", __func__,
+                strerror(errno));
         return -1;
     }
 
     // Select BME280 sensor to communicate with over I2C
     status = ioctl(i2c_fd, I2C_SLAVE, BME280_ADDR);
     if (status < 0) {
-        syslog(LOG_ERR, "Failed to select sensor as I2C slave: %s",
-                strerror(errno));
+        syslog(LOG_ERR, "%s: Failed to select sensor as I2C slave: %s",
+                __func__, strerror(errno));
         return -1;
     }
 
@@ -58,8 +59,8 @@ int temp_sensor_init(void)
     num_bytes_read = i2c_smbus_read_i2c_block_data(i2c_fd, DIG_T_REG,
             DIG_T_LEN, dig_T_arr);
     if (num_bytes_read != DIG_T_LEN) {
-        syslog(LOG_ERR, "Failed to get dig_T_arr: read %d bytes instead of %d",
-                num_bytes_read, DIG_T_LEN);
+        syslog(LOG_ERR, "%s: Failed to get dig_T_arr: read %d bytes instead of "
+                "%d", __func__, num_bytes_read, DIG_T_LEN);
         return -1;
     }
     dig_T1 = (dig_T_arr[1] << 8) | dig_T_arr[0];
@@ -76,7 +77,8 @@ void temp_sensor_cleanup(void)
     // Close I2C file
     status = close(i2c_fd);
     if (status) {
-        syslog(LOG_ERR, "Failed to close i2c file: %s", strerror(errno));
+        syslog(LOG_ERR, "%s: Failed to close i2c file: %s", __func__,
+                strerror(errno));
     }
 }
 
@@ -91,7 +93,7 @@ int get_temp(int32_t *temp)
     status = i2c_smbus_write_byte_data(i2c_fd, CTRL_MEAS_REG,
             CTRL_MEAS_OPTIONS);
     if (status) {
-        syslog(LOG_ERR, "Failed to write ctrl_meas options");
+        syslog(LOG_ERR, "%s: Failed to write ctrl_meas options", __func__);
         return -1;
     }
 
@@ -99,7 +101,7 @@ int get_temp(int32_t *temp)
     num_bytes_read = i2c_smbus_read_i2c_block_data(i2c_fd, TEMP_REG,
             TEMP_REG_LEN, adc_val_arr);
     if (num_bytes_read != TEMP_REG_LEN) {
-        syslog(LOG_ERR, "Failed to get temperature ADC value");
+        syslog(LOG_ERR, "%s: Failed to get temperature ADC value", __func__);
         return -1;
     }
     adc_val = (adc_val_arr[0] << 12) | (adc_val_arr[1] << 4) |
